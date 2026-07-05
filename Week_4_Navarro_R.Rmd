@@ -1,0 +1,195 @@
+---
+title: "Week 4 Assignment: Navarro_R"
+Author: "Rosie Navarro"
+output: html_document
+date: "2026-07-02"
+---
+
+```{r setup, include=FALSE}
+library(tidyverse)
+library(moments)
+library(ggplot2)
+```
+
+# Loading Data
+```{r}
+data <- read.csv("videogame_data.csv")
+
+num_col <- data %>% select(where(is.numeric)) %>% colnames()
+
+num_col
+
+head(data)
+```
+Using the num_col, numerical data are critic score, total sales, na sales, jp sales, pal sales, and other sales. 
+
+
+### Examine Skewness: 
+First step is to see if the data is skewed in a specific direction. Depending how the data is skewed, transformations can be applied. 
+
+```{r}
+sapply(data[num_col], skewness, na.rm = TRUE)
+```
+The following is how the data is skewed. critic score was -0.91 which is consider to be moderately left skewed. Since it is not skewed as much compared to the other variables, no transformation is applied. Total sales was extremely right-skewed, it was 8.77, log transformation will be used. The remaining of the data is also consider to have a strong or extreme right-skew, therefore, the remaining will also go through a Log transformation. 
+
+
+## Fix Skew:
+Based on the skew results (seen in Examine Skew) skewness will be fixed in total_sales, na_sales, jp_sales, pal_sales, and other_sales. Log transformation will be used to reduce the strong right skew. These variables show a strong positive skew. Critic score shows a moderate negative skew, this transformation was not done for this variable. Original data was used to fix skew. 
+```{r}
+skew_data <- data
+
+sales_cols <- c("total_sales", "na_sales", "jp_sales", "pal_sales", "other_sales")
+
+skew_data[sales_cols] <- lapply(skew_data[sales_cols], 
+function(x) log10(x+1)
+)
+
+head(skew_data, 10)
+
+
+```
+
+### Fixed Skew: 
+After applying the log transformaion, skewness is calculated again to see if skew was fixed: 
+```{r}
+sapply(skew_data[num_col], skewness, na.rm = TRUE)
+```
+After applying the log transformation, the variables shows reduction in right skewness, indicating the distribution was made more symmetric. The exception was other_sales, it still has a strong right skew, which suggest that the data still has extreme values. 
+
+```{r}
+boxplot(skew_data$other_sales)
+```
+
+The following boxplot for other_sales, shows that there are still extreme values in the data and it continues to have a strong positive right skew. Although the log transformation reduced the skewness, some outliers remained. 
+
+## Scaling Numerical Data: 
+This ensures the numeric variables are on the same scale. Z-score standardization was applied to the numeric values to place them on a common scale. The data is around the mean (0) and scales based on the standard deviation. The values represent how many standard deviations each observation is from the mean. All numeric data was scaled. 
+```{r}
+scaled_data <- skew_data
+
+num_col <- names(scaled_data)[sapply(scaled_data, is.numeric)]
+
+scaled_data[num_col] <- scale(scaled_data[num_col])
+
+head(scaled_data, 10)
+
+```
+
+### Mean and SD (verification for scaling): 
+The following is the mean and standard deviation for all the numeric variables. If the scaling was done correctly, the mean should be zero (or very small numbers) and the standard deviation should be one. 
+```{r}
+sapply(scaled_data[num_col], mean, na.rm = TRUE)
+sapply(scaled_data[num_col], sd, na.rm = TRUE)
+```
+This confirms that the scaling process was successful and that the variables are in the same scale. Mean is approximately zero and the standard deviation is one for all the numeric variables. 
+
+## Normalize columns: 
+Since variables have been scaled and skewness fixed, scaled data is going to be used to perform normalization. The goal is to place the variables on a comparable sclae while preserving the information from the original data. 
+
+### Critic score normalization:
+Critic score is between 0-10, using Min_Max it will convert the values between 0-1. The lowest score would be zero, highest score 1, everything else will be in between.
+```{r}
+normalized_data <- scaled_data
+
+normalized_data$critic_score <- (scaled_data$critic_score - min(scaled_data$critic_score, na.rm = TRUE)) / (max(scaled_data$critic_score, na.rm = TRUE) - min(scaled_data$critic_score, na.rm = TRUE))
+```
+
+### Total Sales:
+Decimal scaling was used to reduce the magnitude. Values will be between -1 and 1. 
+```{r}
+normalized_data$total_sales <- scaled_data$total_sales / 10^ceiling(log10(max(abs(scaled_data$total_sales), na.rm = TRUE)))
+```
+
+### na_sales: 
+Max-abs is used to divide each value by the largest value in the column. There is a consistent range based on the maximum value. This also keeps the values between zero and one. 
+```{r}
+max(scaled_data$na_sales, na.rm = TRUE)
+```
+
+```{r}
+normalized_data$na_sales <- scaled_data$na_sales / max(abs(scaled_data$na_sales), na.rm = TRUE)
+```
+
+### jp_sales: 
+Mean normalization is applied to center of the data and scaled by the range. Shows if the values are below or above the average. Since jp_sales has a skew of 4.49, it is not symmetric but there are also no extreme values. 
+```{r}
+normalized_data$jp_sales <- (scaled_data$jp_sales - mean(scaled_data$jp_sales, na.rm = TRUE)) / (max(scaled_data$jp_sales, na.rm = TRUE) - min(scaled_data$jp_sales, na.rm = TRUE))
+```
+
+### pal_sales: 
+Min_max was also used for pal sales. The values remain in the same order but are resclaed to 0-1, making them easier to compare. 
+```{r}
+normalized_data$pal_sales <- (scaled_data$pal_sales - min(scaled_data$pal_sales, na.rm = TRUE)) / (max(scaled_data$pal_sales, na.rm = TRUE) - min(scaled_data$pal_sales, na.rm = TRUE))
+```
+
+
+### Other Sales: 
+Min-max was used to rescale value to 0-1. Even after the transformation, the data was still skewed, this puts the values on a common scale while keeping their order.  
+```{r}
+normalized_data$other_sales <- (scaled_data$other_sales - min(scaled_data$other_sales, na.rm = TRUE)) / (max(scaled_data$other_sales, na.rm = TRUE) - min(scaled_data$other_sales, na.rm = TRUE))
+```
+
+
+
+#### Normalized data Chart: 
+```{r}
+head(normalized_data, 10)
+```
+
+The normalized variables are now on a comparable scale while preserving the relationship between observations. 
+
+#### Summary of normalized data: 
+```{r}
+summary(normalized_data[num_col])
+```
+
+
+#### Boxplots: 
+The idea of this boxplot is to show that the variables have a similar scale, so we can compare them. They should not have the same shape or spread, this is used to compare the variables. 
+```{r}
+boxplot(normalized_data[num_col])
+
+```
+
+Each boxplot shows that there are extreme values for each variable. The variables still show some skewness and outliers, but the distributions are less skewed than before the log transformation.The amount of skewness for each variable can be seen in the fixed skew section. 
+
+
+## Data Simulation for missing data (release_date): 
+First step is to identify where the missing values are
+```{r}
+sum(is_empty(data$release_date))
+
+sum(data$release_date == "")
+which(data$release_date == "")
+```
+
+There are no values that are NA, but there are empty (7051). The list shows the row numbers that have a empty release date. 
+
+Missing release dates are converted into NA values. Sum of NA values are then calculated to see if conversion worked.
+```{r}
+data$release_date[data$release_date == ""] <- NA
+sum(is.na(data$release_date))
+```
+
+Missing dates were replaced by randomly sampling from the observed release dates. This preserves the overall distribution of release dates while also making sure that there is value in the release data column. 
+```{r}
+set.seed(123)
+
+missing_row <- which(is.na(data$release_date))
+
+observed_dates <- data$release_date[!is.na(data$release_date)]
+
+data$release_date[missing_row] <- sample(
+  observed_dates, 
+  size = length(missing_row), 
+  replace = TRUE
+  )
+```
+
+To make sure that there is some sort of date for each row, NA values need to be checked again. It should be zero if the simulation worked. 
+```{r}
+sum(is.na(data$release_date))
+```
+This confirms that all missing release dates were replaced using simulated values. 
+
+
