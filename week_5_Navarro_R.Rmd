@@ -1,0 +1,133 @@
+---
+title: "week_5_Navarro_R"
+output: html_document
+Author: "Rosie Navarro"
+date: "2026-07-09"
+---
+
+
+# Probability Theory:
+Probability is a way to measure uncertainty and the likelihood of an event occurring. It is calculated by comparing the number of outcomes to the total number of possible outcomes in a sample space. Probability ranges from 0 to 1, where 0 is an impossible event and 1 being an event that is most likely to occur. Every problem begins with identifying the sample space, and the event. Depending on the problem independent events, conditional probability, and expected values are commonly used. 
+
+## Concepts used in this Assignment: 
+### Sample Space:
+This is all the possible outcomes that can happen in an event. 
+
+### Event: 
+A specific outcome from the sample space, that is of interest. 
+
+### Independent Events: 
+The outcome of one event is independent (does not influence) the probability of another event from occurring. Multiplication rule can be used to find the probability of multiple independent event occurring together.  
+
+### Dependent Events: 
+Events that occur that changes the probability of another event from occurring.
+
+### Conditional Probability:
+The probability of an event occurring given that another event occurred. 
+
+### Complementary Events:
+If one event occurs, the other cannot happen, the probabilities added together aequal to 1.
+
+### Expected Value: 
+Average outcome of a random event, each outcome is multiplied by probability and combined together. 
+
+### Random Variable: 
+numerical value assigned to outcome. 
+### Discrete Random Variable: 
+Variable that has countable values, this can be seen in coin flip, dice, license plate, investment, and lottery examples. 
+
+# License Plate: 
+The sample space represents all possible outcomes that could occur. In this problem, each plate has six digits, each digit can have a number between 0-9. Each digit is independent from each other, selecting one digit does not effect the choice of the remaining digits. For this problem, the total number of outcomes is found by multiplying the number of choices for each step. 
+```{r}
+digits <- 10
+
+plates <- digits^6
+plates
+
+```
+There is a total of one million combinations of unique license plate combinations that can be created from 6 digits each being a number between 0 to 9. There are 10 choices (digits) for each of the 6 positions. 
+
+
+# Coin Flipping: 
+There are two possible outcomes when flipping a coin, it can be heads or tails. The probability of getting heads on a flip is 0.5. Each flips is independent, one flip does not influence the result of the next flip. To find the likelihood of flipping heads three times in a row, multiplication rule will be used. 
+
+In this case, the objective is to get HHH, the complementary event is obtaining another sequence during the coin flip. 
+```{r}
+heads <- 0.5 * 0.5 * 0.5
+heads
+```
+Each flip is independent from each other, and each one has a 50% chance of actually being heads. Three flips are done, it is multiplied three times. The probability of getting heads three times is 12.5% or 1/8. The complementary event is 7/8 possibilites. 
+
+
+## Coin Flip Visulization:
+Barplot was created for this situation. The other shows the completmentary events that could occur in this situation. 
+```{r}
+results <- c(heads, 1 - heads)
+
+names(results) <- c("Three heads", "other")
+
+barplot(results, 
+        main = "Probability of getting Heads Three Times in a Row.", 
+        ylab = "Probability")
+```
+
+The barchart shows us the same results seen in the calculation. There is a very small likelihood that three heads in a row is achieved. It is more likely of not obtaining three heads. Both categories combined is equal to 1. 
+
+# Deck of Cards (52):
+The deck contain 52 unique cards. The probability changes when one card is removed, therefore, the events are dependent. There is 1 out of a 52 chance that Ace of Spades will be removed from the deck first. Then there is a 1 out of 51 chance that a Two of Heart is removed from the deck following. This shows that removing one card changes the sample space and the probability of the other card.
+
+```{r}
+ace_spade <- 1/52
+two_hearts <- 1/51
+
+card_removal <- ace_spade * two_hearts
+
+card_removal
+```
+The chance of removing the Ace of Spades then the Two of Hearts is 0.0377%, which is extremely low. 
+
+# Dice:
+Since the first dice rolled is a 6, the second dice can have 6 possible outcomes. This problem also shows conditional probability, there was already an event that occurred prior to another event. In order to achieve the sum of 9, there is only one possible outcome, the dice has to roll a 3. 
+```{r}
+dice <- 1/6
+dice
+```
+Given that the first dice is 6, there is a 16.7% chance that the second dice will be a 3, so that the sum of both dice is 9. 
+
+# Investment:
+Expected value will be used for this question because there are multiple outcomes with different probabilities. Expected values helps us determine the average outcome of the investment, if it were repeated multiple times. By multiplying each outcome with its probability and adding them together, it shows us the amount that would be gained or lost, making it easier to see if the investment is favorable.
+```{r}
+gain <- 0.3 * 70000
+
+loss <- 0.7 *(-40000)
+
+expected <- gain + loss
+
+expected
+```
+Since the expected value of this investment is -$7000, this investment would not be favorable, and I would not consider investing.
+
+
+# Lottery Ticket: 
+Expected Value will also be used for this question. The ticket has several possible outcomes, with their own probabilities. For each ticket, we can determine if the average amount of person would expect to win or lose. 
+```{r}
+tickets <- 5000000
+
+grand_prix <- (1/tickets) * 200000
+
+second <- (5/tickets) * 1000
+
+third <- (15/tickets) * 300
+
+fourth <- (25/tickets) * 10
+
+expected_prix <- grand_prix + second + third + fourth - 2
+
+expected_prix
+```
+The expected value of the lottery ticket is -$1.95. For every 2 dollar ticket, the average expected loss is around 5 cents. Since there are millions of people buying tickets, the chance of actually winning a prize is extremely low. 
+
+# References: 
+Classical probability in R - geeksforgeeks. (July, 23, 2025). https://www.geeksforgeeks.org/r-language/classical-probability-in-r/ 
+
+Expected value in statistics: Definition and calculations. (n.d.-b). https://www.statisticshowto.com/probability-and-statistics/expected-value/ 
