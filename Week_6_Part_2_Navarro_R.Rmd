@@ -1,0 +1,242 @@
+---
+title: "Week_6_Part_2_Navarro_R"
+output: html_document
+author: Rosie Navarro
+date: July 14, 2026
+---
+
+```{r}
+library(ggplot2)
+library(glue)
+library(scales)
+library(cowplot)
+```
+
+## Sampling distribution: 
+Sampling involves selecting a subset of observations from the population to have an idea of how the population behaves. Since each sample is different there is sample variablity which is when the mean varies from one sample to another even if they are from the same population. Random sampling helps reduce bias and increases the chance of it being representative of the population. 
+
+In the social media experiment, each sample could have different people, which could have different results. The coin flip is similar, if the coin flip was repeated multiple times, the number of heads could continue to vary between samples. Both examples show how the observed results could have occurred by chance. This allows us to use hypothesis testing to calculate the p-value and determine if it is statistically significant or if occured by chance. 
+
+
+# Part 1:
+
+## Hypothesis testing: 
+Before each experiment, the goal is to create two hypothesis. The null hypothesis (H0) states that there is no difference or relationship between the variables being tested. The alternative hypothesis (H1) states that there is a relationship between the variables. A strong hypothesis is specific, measurable, and can be tested. 
+
+### Alternative hypothesis: 
+The null hypothesis (H0) is the assumption that there is no difference between the variables that are being test. In this case, the null hypothesis is that social media does NOT lower cognitive ability. 
+
+On the other hand, the alternative hypothesis (H1) is what is trying to be proven, there is a difference/ relationship between the variables that are being tested. For this problem the alternative hypothesis is that social does lower cognitive ability. If the p-value is smaller than the alpha (0.05), the null hypothesis will be rejected. 
+
+## Social Media and Cognitive ability
+The following is how the p-value is calculated. The importance of the p-value is to determine if the difference in cognitive ability is due to random chance or if it is associated with the amount of social media used. If the p-value is smaller than the alpha level (0.05), the null hypothesis will be rejected, there is an association between social media and cognitive ability. If it is greater than the alpha level, we fail to reject the null hypothesis, which means that there is not enough statistical evidence to determine an association between cognitive ability and social media. 
+```{r}
+data = ("Social Higher Lower
+Y 1 120
+N 118 2")
+
+data_as_matrix = as.matrix(read.table(textConnection(data), 
+      header = TRUE, 
+      row.names = 1))
+
+fisher.test(data_as_matrix)
+```
+The p-value for this problem is extremely small, 2.2e-16, the p-value is less than the alpha (0.05). Therefore, the null hypothesis is rejected. There is enough evidence that there is an association between social media and cognitive ability, nothing can be proven. 
+
+
+### Conclusion: 
+As mentioned previously, the p-value determines whether or not the null hypothesis is rejected. 
+
+Since the p-value was extremely small (2.26e-16) and less than the alpha level (also know as the significance level), the null hypothesis is rejected. This shows that social media could be associated with having lower cognitive ability, but this does not prove anything. 
+
+### One vs Two sided: 
+A one-sided test is used to check the effect of a specific direction. It could be looking at variables that increase or decrease, but not both. 
+To determine whether this was a one-side or two-sided test, we need to have an understanding of the direction the variables are being tested. In this case, the alternative hypothesis is focused on determining if social media LOWERS cognitive ability. The question is not asking if it increases or decreases, it just asks if it decreases. 
+
+This is a one sided test. This is only testing if social media can cause lower cognitive ability, it is testing the direction ("lower" cognitive ability). 
+
+## Coin Toss: 
+### Alternative Hypothesis: 
+The null hypothesis (H0) is that the coin is fair, the coin lands on heads 50% of the time and tails the other 50%. 
+
+The alternative hypothesis (H1) is that there is a specific side that the coin lands, the coin is not fair (does not equal 50%). If the p-value is smaller than the alpha level (0.05), the null hypothesis will be rejected, the coin is not fair. If it is greater than the alpha level, we fail to reject the null hypothesis. This means that there is not enough statistical evidence to conclude that the coin is not fair, it could have occurred by chance. 
+
+### P-value for 95 times:
+The p-value represents the probability of seeing 95 heads out of 100 flips if the coin was fair. If the p-value is smaller than the alpha (0.05), we reject the null hypothesis. If it is greater than, then we fail to reject the null hypothesis. 
+
+The following is how the p-value is calculated. bionom test was done because it is comparing the number of heads to the total number of flips done. n is the number of times the coin is tossed, x is the number of times it lands on heads, and p is assuming that it is a fair coin. 
+```{r}
+binom.test(x = 95, n= 100, p = 0.5)
+```
+The p-value for this questions is extremely small it is 2.2e-16. Since the p-value is smaller than the alpha, we reject the null hypothesis. The chances of flipping a coin 100 times and out of those 95 landed on heads is extremely unlikely. 
+
+### Conclusion: 
+Since the p-value (2.2e-16) is less than the alpha level (0.05), we reject the null hypothesis. Flipping 95 heads out of the 100 flips would be unlikely. This shows statistical evidence that the coin is not fair. Again nothing is proven. 
+
+### One vs Two-sided: 
+In this case, there is no direction that is being looked at (positive, negative, etc.), but it is not equal to. This problem is looking at whether the coin is fair (50%) or not fair (NOT EQUAL to 50%). 
+
+This would be a two-sided test, the experiment is not trying to find the direction but there are two possible outcomes (heads or tails). The two sided test is looking to see if there is more heads or fewer heads than expected from a fair coin. 
+
+
+# Part 2: 
+## Chapter 10: Problem 1
+The goal of this problem is to change the hard-coded p-values with values of my choosing. The original figure uses a two-sided test with an alpha of 0.05. For my test, I will change the alpha level to 0.01. By changing the significance region, the figure can be adjusted to see how different significance levels can affect statistical significance. 
+```{r}
+alpha <- 0.01
+```
+
+#### Type 1 vs Type 2 errors: 
+Type I error occurs when the null hypothesis is rejected even when it was true (false positive). Type II error is when the null hypothesis is not rejected, but the alternative hypothesis is true (false negative). By decreasing the chance of a type I error, it increases the chance of a type II error, which can be done by changing the significance level. 
+
+
+The following creates the curve, 
+```{r}
+zvals <- seq (-3, 3, length = 1001)
+zpdf <- dnorm(zvals)
+```
+
+
+### Prob. Function Plot: 
+The following creates the first graph, which displays the probability density function of the normal distribution. It contains the z-scores (z-vals) on the x-axis and the desity values on the y-axis. It uses df1 data for the graph. 
+
+For the x-axis, heads shows the smallest z-score and tails is where the largest z-score is on the x-axis, these are the limits. On the other hand, the y-axis ranges from 0 to 0.42. 
+```{r}
+df1 <- data.frame(x=zvals, y=zpdf)
+fig_A <- ggplot(df1, aes(x=x, y=y)) +
+           geom_smooth(color="black") +
+           scale_x_continuous(limit=c(head(zvals, 1), tail(zvals, 1)), expand=c(0, 0)) +
+           scale_y_continuous(limit=c(0, .42), breaks=NULL, expand=c(0, 0)) +
+           labs(x="", y=expression(paste("Prob. given ", "H"[0]))) +
+           theme_classic()
+
+```
+
+
+### Two-tailed values:
+mn finds the z-score that is closest to zero (the min), which is the center of the normal distribution. All of the values for this equation will be squared to fins the distance from zero while also avoiding negative values. which.min() finds the values with the smallest distance from zero. 
+
+pvalsL is the left-tail probabilities of the normal distribution. This is also the same idea for pvalsR, but for the right side. For the right side, it needs to be subtracted from 1. pnorm() gives the cumulative prob. of the left, subtracting it gives the values to the right. 
+
+pvals2 combines pvalsL and pvalsR together, to create the two-tailed p-values. It is multiplied by two because it is a two-sided test (they are in both directions). In a two-sided test, rejecting the null hypothesis can occur in either tail of the distribution. 
+```{r}
+mn_idx <- which.min(zvals**2)
+
+pvalsL <- pnorm(zvals[1:mn_idx])
+
+pvalsR <- 1- pnorm(zvals[(mn_idx+1):length(zvals)])
+
+pvals2 <- 2* c(pvalsL, pvalsR)
+```
+
+
+### Prob. Function, Second Graph:
+df2 creates the new data frame, x continues to be the z-scores and y is the values found in the previous section (two-tailed p-values). The difference with this graph is that there is a part that shows the significance level, in the original problem is was 0.05, in my problem it is 0.01. 
+
+The line is used as a cutoff to determine what is statistically significant. If the p-value is greater than the alpha level, we reject the null hypothesis because there is not enought evidence against it. A p-value that is less than the alpha, we reject the null hypothesis because the results are statistically significant. Keep in mind that nothing can be proven, just by comparing alpha and p-values. 
+
+```{r}
+df2 <- data.frame(x=zvals, y=pvals2)
+
+fig_b <- ggplot(df2, aes(x=x, y=y)) +
+           geom_line(color="black") +
+           geom_hline(yintercept=.05, color="gray50", linetype="dashed") +
+           scale_x_continuous(limit=c(head(zvals, 1), tail(zvals, 1)), expand=c(0, 0)) +
+           labs(x="", y="P-value") +
+           theme_classic()
+```
+
+### Vertical lines: 
+qnorm() is used to find the critical values that correspond to the probabilities. 
+The vline1, is found on the left side of the graph, the critical% of the distribution, on the right side of the graph. 
+
+These lines can then be used to determine if something is significant. If a values falls below the lower critical value or above on the other side, it is consider statistically significant. Therefore, we reject the null hypothesis. This shows the regions where it would be unlikely that the null hypothesis is true. 
+
+If we are comparing it to the original problem with alpha 0.05, 0.01 creates a smaller significance region because it requires more evidence to reject the null hypothesis. This can reduce type 1 erros but increases the chance of type 2 errors. 
+
+```{r}
+vline1 <- geom_vline(
+  aes(xintercept=zvals[which.min((zvals-qnorm(alpha/2))**2)]),
+  color = "darkgrey", 
+  linetype = "dotted", 
+  linewidth = .75
+)
+vline2 <- geom_vline(aes(xintercept=zvals[which.min((zvals-qnorm(1-alpha/2))**2)]), color="darkgray",
+                     linetype="dotted", linewidth=.75)
+
+
+fig_A <- fig_A + vline1 + vline2
+
+fig_b <- fig_b + vline1 + vline2
+```
+
+### Shading:
+geom_ribbon() creates the shaded rejection regions for figures A and B. Figure C is a copy of the p-value graph (B) but in a log scale. 
+
+By replacing the hard-coded value with alpha, the signficance level can be adjusted based on the chosen significance level. When alpha is 0.01, the code uses alpha/2 = 0.005 and 1-alpha/2 = .995. The p-values can then be compared to the alpha level to determine if the null is rejected or if we fail to reject the null hypothesis. Since it is two-sided the shading is done twice for each graph. 
+
+```{r}
+zidx <- which.min((zvals-qnorm(alpha/2))**2)
+
+fig_A <- fig_A + geom_ribbon(data=subset(df1, x <= x[zidx]), aes(ymin=0, ymax=y), alpha=.4)
+fig_b <- fig_b + geom_ribbon(data=subset(df2, x <= x[zidx]), aes(ymin=0, ymax=y), alpha=.4)
+
+zidx <- which.min((zvals-qnorm(1-alpha/2))**2)
+fig_A <- fig_A + geom_ribbon(data=subset(df1, x >= x[zidx]), aes(ymin=0, ymax=y), alpha=.4)
+fig_b <- fig_b + geom_ribbon(data=subset(df2, x >= x[zidx]), aes(ymin=0, ymax=y), alpha=.4)
+
+
+fig_c <- fig_b
+```
+
+### Adding indicators: 
+annotate function adds labels and arrows to the figure. Makes it easier to see where it is significant or not. 
+
+```{r}
+fig_A <- fig_A + annotate("text", x=0, y=.3, label='\"Not Significant\"') +
+  annotate("segment", x=-2.85, xend=-2.6, y=.12, yend=.02, lwd=1.25, linejoin="mitre",
+           arrow=arrow(type="closed", length=unit(.02, "npc"))) +
+  annotate("text", x=-2.35, y=.15, label='\"Significant\"') +
+  annotate("segment", x=2.85, xend=2.26, y=.12, yend=.02, lwd=1.25, linejoin="mitre",
+           arrow=arrow(type="closed", length=unit(.02, "npc"))) +
+  annotate("text", x=2.35, y=.15, label='\"Significant\"')
+
+fig_b <- fig_b + annotate("text", x=2.4, y=.12, label = paste("p=", alpha))
+fig_c <- fig_c + annotate("text", x=2.4, y=.0975, label = paste("p=", alpha))
+
+```
+
+
+# Panel: 
+This section adds the titles to the graphs and displays the graphs. Figure A shows the distribution of the test statistic. Figure B shows how the p-value changes as it more further away from zero. Figure C shows the same p-value in a log scale. 
+```{r}
+fig_A <- fig_A + ggtitle(expression(paste(bold("A)  "), "Test statistic distribution if ", "H"[0], " were true")))
+fig_b <- fig_b + ggtitle(expression(paste(bold("B)  "), "P-value for each test statistic")))
+fig_c <- fig_c + ggtitle(expression(paste(bold("C)  "), "Same as panel ", bold("B"), " but in log scale")))
+
+fig_b <- fig_b + scale_y_continuous(limits=c(0, 1.03), breaks=seq(0, 1, .5), expand=c(0, 0))
+fig_c <- fig_c + xlab("Test statistic (z-score)") +
+           scale_y_log10(labels=trans_format("log10", math_format(10^.x))) +
+           annotation_logticks(sides="l", outside=TRUE, size=.25,
+                               short=unit(.075, "cm"), mid=unit(.125, "cm"), long=unit(.175, "cm")) +
+           coord_cartesian(clip="off") +
+           theme(axis.ticks.y=element_blank())
+
+fig <- plot_grid(fig_A, fig_b, fig_c, ncol=1, align="v", axis="l")
+
+fig
+ggsave(filename="hyp_sigRegionsZandP.png", width=7, height=7, units="in", dpi=300)
+```
+
+Figure A shows the sampling distribution of the test statistic assuming the null us true. The curve represents the values of the test statistic. The shaded regions is determined by the significance level (alpha). These shows the values where we could reject the null hypothesis. In that figure the shaded region is extremely small and difficult to see because the significance level is low, only extreme values are consider statistically significant. 
+
+Figure B shows the corresponding p-value regions for different test statistic (z-score). the x-axis shows the possible z-scores, and the y-axis shows the probability. As the z-score moves farther away from zero, the p-value decreases. The line represents the alpha level. Similar to figure A, the shaded region is also difficult to see. If alpha was changed back to 0.05, the shaded region would show up in both figure A and B. 
+
+Figure C is a copy of B but in a log scale. The log scale expands small values allowing the p-value region to be more visible. It is easier to visualize. 
+
+
+
+
+# References: 
+T-test: One-tailed vs. two-tailed. (2025, January 17). https://www.statsig.com/perspectives/ttest-onetailed-vs-twotailed 
+
