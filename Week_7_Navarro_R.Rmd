@@ -1,0 +1,122 @@
+---
+title: "Week_7_Navarro_R"
+output: html_document
+author: "Rosie Navarro"
+date: July 24, 2026
+---
+```{r}
+library(effsize)
+```
+
+
+## Data Background:
+The purpose of this assignment is to determine if watching TV affects the number of candy corn consumed by children. The children were placed in two different conditions (with TV and without TV), this would be a paired-sample t-test. A paired sample t-test compares the mean difference between the two groups to determine if the results are statistically significant or if it happened by chance. The reason this is a paired-sample is that the data is organized by experiment number, each row contains two measurements that belong together. In this experiment (although not explicitly mentioned) the same children are measured twice (with and without). 
+The t-test calculates a t-statistic and p-value to determine if the observed differences is due to random chance.This requires hypothesis testing, which is discussed further in the Hypothesis Testing section of the assignment. 
+
+
+## Data: 
+The following is the data obtained from the experiment. There is a total of 10 experiments. The children completed the experiment in two conditions, with and without TV. The with TV column shows the number of candy corn pieces each child consumed during a 10 minute period. The without column shows the number of candy corn pieces consumed during the same time period but without watching any TV. 
+```{r}
+tv_data <- data.frame(
+  with_tv = c(12, 7, 3, 11, 8, 5, 14, 7, 9, 10), 
+  without = c(8, 7, 4, 14, 6, 7, 12, 5, 5, 8)
+)
+```
+
+## Data Summary: 
+For this section, the goal is to have a general understanding of the data distribution before doing a t-test. Descriptive statistics and visualizations (boxplot) were used to compare candy consumption with the two conditions. 
+```{r}
+summary(tv_data$with_tv)
+summary(tv_data$without)
+
+boxplot(tv_data$with_tv, 
+        tv_data$without)
+```
+
+The boxplot shows the distribution of candy pieces consumed under each condition. Just by looking at the boxplot, it looks like both groups are very different. Differences can be seen in the measures of central tendency (mean, median), range,  variability, and the quartiles. 
+
+The quartiles (IQR) shows the spread of the middle 50% of the data. In the with TV condition, the box looks slightly larger compared to the without condition, suggesting that there is a greater variability. The box is also positioned higher, which indicates that the children generally consumed more candy (in the TV condition). This can also be seen using the desciptive statistics. The with TV condition has a higher mean and median compared to the without condition. This suggest that more candy was consumed while they were watching TV.
+
+This provides an idea of the data before determining if the difference between the two conditions is statistically significant or if it happened due to chance using a paired t-test. 
+
+## Mean
+This shows the typical candy consumption, for each condition. 
+```{r}
+mean(tv_data$with_tv)
+
+mean(tv_data$without)
+```
+
+## Standard Deviation:
+This shows how spread out the values are from the mean. In other words, the variability of each condition. 
+```{r}
+sd(tv_data$with_tv)
+
+sd(tv_data$without)
+```
+
+
+## S2 Variance (sample variance):
+This is the squared deviation from the mean, it is another measurement of variability. 
+```{r}
+var(tv_data$with_tv)
+
+var(tv_data$without)
+```
+
+The with TV condition had a higher mean candy consumption (8.6) compared to the without condition (7.6). This suggest that more candy was consumed on average when the children were watching TV. The standard deviation and the variance were slightly higher in the with TV condition, there is bit more variability when TV is present. 
+
+
+## T-Test: 
+A paired-sample t-test was used to determine whether there is a difference in the number of candy corn between the two conditions. The children were matched by experiment number, the difference can then be seen between the two conditions. 
+
+This is a one-sided test. The idea of the experiment is to see if there is an INCREASE in the number of candy corn consumed. There is only one direction that is being looked at. This can be seen in the code as the alternative. 
+```{r}
+t.test(tv_data$with_tv, tv_data$without, 
+       paired = TRUE, 
+       alternative = "greater")
+```
+
+The t-statistic shows us how far the observed difference is from the null hypothesis (0). In this case it was 1.32, this means that there was at least 1 piece difference between the two conditions. This is still not enough evidence to reject the null hypothesis. 
+
+## Effect size:
+This shows us how big the difference is between the two groups/conditions. Cohen's D will be used to measure the effect size. A larger values means there is a larger difference between the two conditions. 
+```{r}
+cohen.d(tv_data$with_tv, 
+        tv_data$without,
+        paired = TRUE)
+```
+
+In this case the effect is small (0.31). The difference between the two conditions was small. Although they consumed more candy corn on average when watching TV, the difference was not large. 
+
+# Hypothesis testing: 
+## Null Hypothesis (H0):
+For this study the null hypothesis would be that there is no difference between the two groups. Watching more TV does not increase the number of candy corn consumed during a 10-minute period. 
+
+## Alternative Hypothesis (H1): 
+The alternative hypothesis for this study is that there is a difference between the group that watched tv and the group that did not watch TV. Watching TV increases the number of candy corn consumed. 
+
+## Probability Level: 
+For this study the probability level of 0.05 would work. This means there is a 5% chance of rejecting the null hypothesis when it is actually true (Type I error). This is a small sample size, it would be easier to detect a difference and controlling errors. 
+
+## Degrees of Freedom:
+Since this is a paired-sample t-test, we are analyzing 10 pairs of observations (children with and without TV), therefore, the df would be 9. This is calculated by subtracting 1 from the number of observations (9). 
+
+df = n - 1
+
+
+If this was a independent-sample t-test, df would be 18, which is not the case for this situation. 
+
+## Conclusion: 
+Since the p-value (0.1104) is greater than the significance level (0.05), we fail to reject the null hypothesis. Although children consumed more candy corn on average while watching tv, the difference is not statistically significant. There is not enough evidence to conclude that TV increases candy corn consumption. 
+Effect size shows us how big the difference is. In this case it was small (0.31). These results suggest that TV may have a small affect on candy consumption, but there is not enough evidence to conclude that TV increase the amount of candy. 
+
+This assignment also shows the importance of descriptive statistics and visualizations can help identify patterns but it does not determine if the differences between groups are statistically significant. The boxplots looked different, their means and medians were different, but the t-test results showed that the difference was not statistically significant. Additionally analysis needs to be done to determine if the effect is meaningful. 
+
+A larger sample size or if the study was conducted multiple times could show us more evidence that the difference is statistically significant. Changing the type of candy being used is also worth considering. 
+
+## References: 
+Figueroa, D. (n.d.). Paired samples vs independent samples: The differences . QuestionPro. https://www.questionpro.com/blog/paired-samples/ 
+
+Effect size: What is it and when and how should I use it?. PhysPort. (2016, March 18). https://www.physport.org/recommendations/Entry.cfm?ID=93385 
+
