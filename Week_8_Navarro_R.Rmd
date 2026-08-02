@@ -1,0 +1,219 @@
+---
+title: "Week_8_Navarro_R"
+output: html_document
+author: Rosie Navarro
+date: July 30, 2026
+---
+
+```{r}
+library(ggplot2)
+library(dplyr)
+```
+
+## Loading data: 
+The following is the data that is being used for the assignment. Just to make sure the correct file was loaded and is working in r the first 10 rows are shown (using head). 
+```{r}
+insurance_data <- read.csv("/Users/rosienavarro/Data Science Stats/travel_insurance.csv")
+
+head(insurance_data, n=10)
+```
+There are a total of 11 variables in the dataset. Two of which are dbl (numeric variables with decimal), two that are integers (total of 4 numeric variables), and the rest being characters. 
+
+# Correlation: 
+Correlation is used to describe the relationship between two or more variables. It measures the strength and direction of the relationship. If there is a relationship, this does not mean that one variable CAUSES the other variable to change. 
+
+## Correlation coefficient (Duration and Commision in value ): 
+I chose to examine the relationship between Net Sales and Commision in value. Commission is usually based on the sales that are made. I expect that more sales is associated with higher commission values. 
+
+Correlation coefficient value is between -1 and 1. It is used to measure how strong a relationship is between variables. If there is a strong positive relationship between the two variables it would be closer to 1. If there is a strong negative relationship the value will be closer to -1. If the value is near 0, this indicates that the relationship is weak (sign determines which direction: positive or negative). In this case, i expect Net Sales and Commission in Value to be closer to 1 (strong positive). 
+```{r}
+cor(insurance_data$Net.Sales, insurance_data$Commision..in.value.)
+```
+The correlation coefficient was 0.65, this indicates that the relationship between Net Sales and Commision in Value has a moderately strong positive correlation. As Net sales increase, commission value also tends to increase. Important to remember that this does not mean causation. 
+
+## Pearson vs Spearman vs Kendall Correlation: 
+The type of correlation used depends on the situation. Pearson is used when the variables are numeric values and it looks like there could be a linear relationship (this would be perfect for the example used above). Spearman is used when the data is not linear and there are outliers present in the data. Measures data in ranks, see if the variables move in the same direction. Kendall also uses ranks but instead of looking at rank difference it looks at the proportion of pairs that are concordant and discordant (agree or disagree). 
+
+In this case, Duration and Age will be used because both are numeric variables, and can be analyzed using all correlations. It will be used to compare the three methods to see how each correlation measures the relationship between the variables. 
+
+Pearson: 
+```{r}
+cor.test(insurance_data$Duration, insurance_data$Age, method = "pearson")
+```
+
+The correlation coefficient is 0.0025 which is extremely close to 0, indicating there is not relationship between duration and age. Changes in age is not associated with changes in duration. The p-value is 0.53 which is greater than the significance level, indicating that the results are not statistically significant. This suggest that there is no linear relationship between Duration and Age. 
+
+Spearman: 
+```{r}
+cor(insurance_data$Duration, insurance_data$Age, method = "spearman")
+```
+
+There is an extremely week monotonic relationship between Duration and Age. Since the Spearman value is -0.016 which is extremely close to 0, this suggest that there is no relationship between the variables (or it is extremely weak). Since there could have been duplicate values in the data (same age or same duration days), p-value was not calculated. 
+
+
+Kendall: 
+Due to the large sample size (64016), kendall correlation was calculated using a random sample of 1000 observation because the full calculation was struggling. 
+```{r}
+set.seed(123)
+
+sample_data <- insurance_data[sample(nrow(insurance_data), 1000), ]
+
+cor.test(sample_data$Duration, sample_data$Age, method = "kendall")
+```
+
+The Kendall coefficient was -0.02, showing a weak negative relationship between Duration and Age. The p-value (0.37) is also greater than the significance level, which shows that the relationship is not statistically significant. 
+
+Although the three methods have slightly different results, all values are very close to 0 and show that the relationship between Duration and Age is not statistically significant. Pearson uses linear relationship, Spearman and Kendall use ranked data to measure monotonic relationship. 
+
+
+## Correlation Matrix:
+The matrix allows comparison of the direction and strength of relationships in Age, Duration, Commision, and Net Sales. Multiple numeric variables can be seen at once. 
+```{r}
+library(corrplot)
+```
+
+Numeric data can only be used to make the correlation matrix. Categorical data like destination, product name, agency, etc. were not used for the following. Claim were changed to a numeric value (0/1). Gender could have also been changed to a numeric value, but more than half of the values were missing, this reduces the number of observations for the analysis, therefore, it was not included in the matrix. 
+
+```{r}
+insurance_data$Claim_num <- ifelse(insurance_data$Claim == "Yes", 1, 0)
+```
+
+
+The following is how the matrix was created. 
+```{r}
+numeric_data <- insurance_data[, c("Duration", "Net.Sales", "Commision..in.value.", "Age", "Claim_num")]
+
+cor_matrix <- cor(numeric_data, use = "complete.obs")
+
+cor_matrix
+
+```
+There are values in the matrix that are equal to 1, these are variables that are compared to themselves. Since a variable is perfectly correlated to itself, the values should always equal to 1, it can be used as a reference for the other variables. 
+The relationship between most of the variables show that there is a weak positive relationship. Correlations between Duration and Net sales (0.43), Duration and Commission (0.34), Net sales and Commission (0.65), show relationships that have a moderately to strong positive relationship. The only relationship that shows a negative value is claim and Age (-0.012), but since it very close to 0, it is extremely weak. 
+
+
+A visual representation (heatmap) was also created for the correlation matrix. There is a color that corresponds to how strong the relationship is and the direction. Color that is dark blue indicates that the correlation is strong positive, dark red indicates that the relationship is strong negative. Colors that are lighter (or nearly white) show that the relationship is weak. The heatmap should match the results from the matrix. 
+
+```{r}
+corrplot(cor_matrix, method = "color", type = "upper")
+
+```
+
+The heatmap shows the same results are the matrix. Diagonally, each variable is compared to itself, all of which are a dark blue color, this is a correlation coefficient of 1. The matrix provided values that show a moderately to strong positive relationships, which can also be seen here in a blue color (Net Sales and Duration, Duration and Commission, Net Sales and Commission). The rest of the relationships have a very light blue color or some that also appear to be white, this shows that the rest of the relationships are extremely weak, most of them being slightly positive. 
+
+
+## Covariance:
+For covariance, Duration and Net sales will be used. Covariance measures how two variables change together (same or opposite direction). If the value is positive, this shows that they move together, if it is negative, they move in the opposite direction. There is no range like correlation (-1 to 1). Both are used to measure how variables change together, it is just done differently and with different results. 
+
+The following shows the difference between covariance and correlation. 
+```{r}
+cov(insurance_data$Duration, insurance_data$Net.Sales, use = "complete.obs")
+
+cor(insurance_data$Duration, insurance_data$Net.Sales, use = "complete.obs")
+```
+Covariance has a value of 2134.187 (positive number), the variables tend to increase together. Unlike correlation, this value does not show us if there is a strong, weak, or moderate relationship. 
+
+Using the correlation coefficient (0.43), there is a moderately positive relationship between Duration and Net Sales. 
+
+
+
+## Cosine Similarity: 
+Using the variables used in question 2 (Duration and Age) Cosine similarity will be performed. Cosine measures how similar two vectors are. This is done by looking at the direction that the vectors point (also think about the angle they form), rather than magnitude and direction. If they are pointing in the same direction the value will be closer to 1 (similar). If they are pointing in opposite direction, value will be closer to -1 (also dissimilar). If the value is 0, there is not directional similarity (unrelated). The range is similar like correlation (-1 to 1). 
+
+```{r}
+x <- insurance_data$Duration
+y <- insurance_data$Age
+
+complete <- complete.cases(x, y)
+x <- x[complete]
+y <- y[complete]
+
+cor(x, y)
+
+sum(x * y) / (sqrt(sum(x^2)) * sqrt(sum(y^2)))
+
+```
+The Cosine similarity between Duration and Age is 0.412, this is a moderate level of similarity (not strong). The variables go in a similar direction. This is not the same are correlation (0.0025), it shows the linear relationship, not directional similarity. In this case, since the correlation coefficient is so small, there is no linear relationship between the variables. 
+
+The following is a scatter plot:
+```{r}
+vector_data <- insurance_data[, c("Duration", "Age")]
+
+plot(vector_data)
+```
+
+The plot shows the relationship between Duration and Age. Most of the values are at lower Duration values, with some outliers at higher duration. There is no upward or downward trend, this shows that there is not a strong relationship between duration and age, which is what was seen in the correlation results. One interesting thing I found from the plot, was that there were multiple ages around 118, this could have been a mistake, but it is interesting to see people still traveling at that age. Each point in the scatter plot, shows data points as vectors. 
+
+A line of best fit could have been added to the plot, but since the correlation is very close to zero, the line would provide little information about the relationship between the variables. Even though there wad not a strong linear relationship, this still shows us how vectors can point in a similar direction. They measure differnet aspects. 
+
+
+# Confidence Intervals:
+This gives us a range of possible values where the population mean could fall. It gives us an estimate of values of the population mean (range) based on the sample data. This is not the same thing as Standard deviation. Standard deviation describes how the data is spread out. 
+
+## Average Confidence (all numeric values):
+Below we can see how it is calculated, it uses the standard error, average (mean), and critical value. For this 95% confidence interval was used (critical value). The calculated range is where the true population mean is expected to fall with 95% confidence. 
+
+Lower ci is the lower limit of the confidence interval. Higher ci is the upper limit of the confidence interval, this is what create the range.
+```{r}
+ci <- function(x) {
+  mean_value <- mean(x, na.rm = TRUE)
+  n <- sum(!is.na(x))
+  sd_value <- sd(x, na.rm = TRUE)
+  
+  error <- qt (0.975, df = n -1 ) * sd_value / sqrt(n)
+  
+  lower <- mean_value - error
+  higher <- mean_value + error
+  
+  return(c(mean = mean_value, 
+           lower_ci = lower, 
+           higher_ci = higher))
+}
+```
+
+The following is used to display the results (table) for the confidence interval for all numeric variables (Duration, Net Sales, Commision in value, Age, Claim_num). 
+```{r}
+
+ci_results <- as.data.frame(
+  t(sapply(numeric_data, ci))
+)
+
+ci_results
+  
+```
+
+The table displays the ranges for all of the numeric values and the mean. Commision in value has the smallest range, we are 95% confident that true population mean will fall between 9.65 to 9.96 (not much of a difference). On the other hand, Duration has a slightly larger range, 48.52 to 50.11, but it is still fairly narrow. 
+
+One important thing to mention about all of the variables is that they are all narrow, the sample means are precise estimates of the true population. We can be 95% confident that the true mean is within these ranges/intervals.
+
+## T-score (all numeric values): 
+The importance of the t-score is that it tells us how far the value is from the mean using standard deviation. For example, if the value is -1, it would mean that it is 1 standard deviation below the mean, if the value is 0 it is found at the mean. This makes it easier to see how far each observation is from the mean. The following only shows the first 6 rows of the data, each observation has their own t-score. 
+```{r}
+t_score <- numeric_data %>%
+  mutate(across(everything(), scale))
+
+head(t_score)
+```
+
+Duration t-scores are very close to 0, most of the values are near the mean, but there are still some that are above the mean (for example, 1.343). 
+Net.Sales are mostly negative t-scores. The observations are below the mean. 
+Commision in value has negative and positive values. There are some that are above the mean and some that are below the mean. Most of them fall between two sd from the mean, no extreme values. 
+Age also has negative and positive values, but there are values that are further away from 0. In this case, positive values indicate people that are older, and negative values are younger than average travelers. 
+Claim_num is mostly negative t-scores but they are all close to 0, they are near the mean. 
+
+One thing to remember from the table is that this is only showing the first rows of the data. There can be other patterns that are not visible. 
+
+## What the values mean logically:
+The confidence interval gives us a range where the population mean can fall. The t-score show us how far each value/observation is from the mean, which can be seen with positive an negative values. Most of the values (for the assignment) were close to zero, which means that they are close to the mean. T-scores that are farther from the mean could show us outlier.  
+
+Confidence intervlas and t-scores give us different information but complementary data. They provide an estimate of the population mean and seeing how the values compare to that mean (how does it vary). 
+
+
+# References: 
+Correlation and causation. Australian Bureau of Statistics. (n.d.). https://www.abs.gov.au/statistics/understanding-statistics/statistical-terms-and-concepts/correlation-and-causation 
+
+Correlation: Pearson, Kendall, Spearman. Statistics Solutions. (2026, April 29). https://www.statisticssolutions.com/free-resources/directory-of-statistical-analyses/correlation-pearson-kendall-spearman/ 
+
+GeeksforGeeks. (2026, April 8). Covariance and correlation. https://www.geeksforgeeks.org/data-analysis/mathematics-covariance-and-correlation/ 
+
+Krantz, T., & Jonker, A. (2026, May 14). What is cosine similarity?. IBM. https://www.ibm.com/think/topics/cosine-similarity 
