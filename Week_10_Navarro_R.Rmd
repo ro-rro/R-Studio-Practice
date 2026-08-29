@@ -7,7 +7,7 @@ date: August 10, 2026
 
 # Purpose:
 
-The purpose of this assignment is to see hoe regression can be used to predict housing prices. Linear regression is used in this assignment to see the relationship between the dependent variable (price) with indepdent variables. This will allow us to see if there are any variables (size, number of rooms, number of bathrooms, etc) that can change the price. 
+The purpose of this assignment is to see how regression can be used to predict housing prices. Linear regression is used in this assignment to see the relationship between the dependent variable (price) with indepdent variables. This will allow us to see if there are any variables (size, number of rooms, number of bathrooms, etc) that can change the price. 
 
 # Packages: 
 The following are the packages that are being used throughout the assinment. 
