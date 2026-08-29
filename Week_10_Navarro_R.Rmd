@@ -1,0 +1,190 @@
+---
+title: "Week_10_Navarro_R"
+output: html_document
+author: "Rosie Navarro"
+date: August 10, 2026
+---
+
+# Purpose:
+
+The purpose of this assignment is to see hoe regression can be used to predict housing prices. Linear regression is used in this assignment to see the relationship between the dependent variable (price) with indepdent variables. This will allow us to see if there are any variables (size, number of rooms, number of bathrooms, etc) that can change the price. 
+
+# Packages: 
+The following are the packages that are being used throughout the assinment. 
+```{r}
+library(ggplot2)
+library(tidyr)
+library(tidyverse)
+library(tibble)
+library(car)
+```
+
+
+# Loading Data: 
+The following loads the data. Head is used to see if the file was uploaded successfully. It shows the first 6 rows. 
+```{r}
+house <- read.csv("/Users/rosienavarro/Data Science Stats/Housing.csv")
+
+head(house)
+```
+
+The dataset has a total of 13 different variables. 6 of the variables are integers and the rest being character variables. 
+
+The summary section gives us information about which variables are numeric and which ones are not. It also gives us an idea of the overall distribution of some of the variables (Q1, Q3, Median, Min, Max, etc). 
+
+```{r}
+summary(house)
+```
+
+The ranges for each numeric variable are all different. For example the mean for house prices is greater than the median, this suggest that data could be skewed in a certain direction (skewed to the right). 
+
+
+## Data Preparation: 
+
+To make sure there are no missing values, the following counts the number of missing values for each variable. 
+```{r}
+sum(is.na(house))
+```
+The following shows that there are not missing values in the dataset. 
+
+For some of the numeric variables (specifically, area and price), a negative value would not make sense. The following looks for values that are negative, if one shows up, the error needs to be fixed. 
+```{r}
+sum(house$price < 0)
+sum(house$area < 0)
+sum(house$bedrooms < 0)
+sum(house$bathrooms < 0)
+sum(house$parking < 0)
+sum(house$stories < 0)
+```
+None of the variables contain any negative values, nothing needs to be changed for this section. 
+
+Since there is no issues/errors or missing values in the dataset, there were no modifications made. 
+
+
+## Linear Regression Model: How does Area predict Price of House
+The idea of this problem is to see if the area increases does the price of the house also increase. Linear regression model will be used for this. If there is a positive coefficient this shows that larger houses (area) tend to have a higher predicted price.
+There are three things that will be looked at in the problem, R^2, p-value, and the area coefficient. 
+R^2 shows how much of a variation is housing price is explained by the predictors. This will range between 0 to 1. It is basically telling us the percentage of variance that can be explained by the model. 
+The area coefficient shows the size and direction of the relationship. Expected change in the price for one-unit increase of the area. 
+```{r}
+model1 <- lm(price ~ area, data = house)
+
+summary(model1)
+```
+
+The coefficient is 462, which says that as the area increases the predict price increases by $462. This shows that there is a positive relationship between the area and the price of the house, which was expected even before the analysis. 
+The R^2 value is 0.287 which states that the model can explain 28.7% of the variation in house prices. The adjusted price also has a similar value (0.286). Area is related to price, but there still is variation that still cannot be explained. 
+P-value is < 2e-16, smaller than the alpha level indicating the result are statistically signifcant.
+
+
+### Summary for model 1: 
+MSE is the average squared difference between actual and predicted values. It measures the difference between the two values. RMSE is the same thing but the value is the square root. 
+
+They are used to evaluate how well the model's guess are to the actual data. If the value is smaller, it means that the model is more accurate. 
+
+```{r}
+resi1 <- residuals(model1)
+
+mse1 <- mean(resi1^2)
+
+rmse1 <- sqrt(mse1)
+
+mse1
+rmse1
+```
+
+MSE is 2.4e+12. This shows how much the model's prediction differ from the actual values. 
+RMSE is 1.58 million, this means that the model's prediction is off by $1.58 million. 
+
+### Residual Plot: Model 1
+The following is a plot that uses the residuals from model 1. Residuals show the difference between actual house prices and predicted house prices by the model. If the values are closer to 0 (also a line in the plot), this means that the predictions are close to the actual values. It also allows us to see if there are any patterns present in the data. 
+```{r}
+plot(model1$fitted.values, resi1, 
+     xlab = "Price Prediction", 
+     ylab = "Residuals", 
+     main = " Residual Plot: Area and Predicted Price")
+
+abline(h = 0)
+```
+
+
+From 4e+06 to 6e+06, this is when there are more points closest to the line, but also points that are below the line. As the price continues to increase, there are less points in general but those points are also not very close to the line. 
+
+### Q-Q Plot: Model 1
+This plot will be used to determine if the residuals are normally distributed. If they are normally distributed they should follow the reference line in the graph. 
+```{r}
+qqnorm(resi1, 
+       main = "Q-Q plot of Model 1 Residuals")
+
+qqline(resi1)
+```
+
+For the most part the points follow the reference line until around 1. At that point, the points separate from the line. This shows that the residuals are not normally distributed. 
+
+## Linear Regression: Model 2
+The second model add bedrooms and bathrooms. There is a chance that as area increase, the number of bedrooms and bathrooms in a house also increase. This also allows to have additional variables that could explain the variation in the model.
+```{r}
+model2 <- lm(price ~ bedrooms + bathrooms + area, data = house)
+
+summary(model2)
+```
+
+The coefficient for bedrooms is 406820.03, having an additional bedroom is associated with a 406820 dollar increase in predicted price. On the other hand, bathroom has a coefficient of 1386049.50, as a bathroom is added the predicted price increases by 1386049 dollars. In this model, the area coefficient is different from model 1. As there is one-unit increase, the is a 378 dollar increase in predicted price. 
+R^2 is also different from model 1. Model 2 has an R^2 of 0.487. This means that 48.7% of the variation can be explained by the second model. Therefore, adding variables helps explain variation in house prices. Other variables can be added to see if R^2 continues to go up or if there is not change at some point. Adjusted R^2 also has a similar value, and it takes into account the variables that are added. Since it also increased, it shows that the predictors/variables added can explain some of the variation in price. 
+
+
+### Summary for model 2: 
+This is the same idea as model 1, the main difference is that there are more predictors added. If the value is smaller compared model 1, it indicates that model 2 is more accurate. 
+```{r}
+resid2 <- residuals(model2)
+
+mse2 <- mean(resid2^2)
+rmse2 <- sqrt(mse2)
+
+mse2
+rmse2
+```
+
+MSE and RMSE decreased from model 1. Since the values are lower, this indicates that model 2 provides a more accurate prediction compared to model 1. 
+
+
+### Residual Plot: Model 2
+For this plot the idea is to see how additional variables can reduce errors in the prediction. The idea is that the points will be around the line at 0. 
+```{r}
+plot(model2$fitted.values, resid2, 
+     xlab = "Price Prediction", 
+     ylab = "Residuals", 
+     main = " Residual Plot Price")
+
+abline(h = 0)
+```
+
+This plot looks very similar to the plot for model 1. It does look like there are more point around 0 from 4e+06 to 7e+06. As the price prediction increases there are less points but they are also more spread out. 
+
+### Q-Q Plot: Model 2
+The Q-Q plot checks to see if the residuals are normally distributed. The points should follow the reference line. 
+```{r}
+qqnorm(resid2, 
+       main = "Q-Q plot of Model 1 Residuals")
+
+qqline(resid2)
+```
+
+This also looks similar to model 1. The points look like they follow the line until it reaches 1. After 1, the points stops following the line, they are a bit above it. This shows that the data is not normally distributed. 
+
+## Comparison: 
+The purpose of ANOVA is to compare the means between the models. Are the additional predictors in model 2 making the model more statistically significant, or is unnecessary information being added to the analysis? 
+```{r}
+anova(model1, model2)
+```
+ANOVA uses the F-statistic and the p-value to determine if the means are different. The p-value is 2.23-16 which is smaller than the alpha level, the null hypothesis is rejected (both models are the same). This indicates that model 2 is more statistically significant than model 1.
+Just by adding two variables, bathrooms and bedrooms (with area), model 2 provides a better fit and more accurate predictions of house price than using just using area. 
+This can also be seen before the ANOVA test. As mentioned previously in the other sections, Model 2 does look like it can predict house prices better than model 1. Model 2 can explain 48.7% of the variation in house prices compared to model 1 that can only explain 28.7% of the variation. 
+RMSE and MSE also decreased in model 2, this shows that model 2 has a smaller error. 
+
+
+# References: 
+Mae, MSE, RMSE, coefficient of determination, adjusted R squared — which metric is better? | by akshita chugh | analytics vidhya | medium. (n.d.-d). https://medium.com/analytics-vidhya/mae-mse-rmse-coefficient-of-determination-adjusted-r-squared-which-metric-is-better-cd0326a5697e 
+
+
+
